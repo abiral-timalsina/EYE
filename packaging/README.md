@@ -22,7 +22,7 @@ In Partner Center, open your app (after reserving the name **NotchX**) › **Pro
 ```
 
 This writes `msix-out\NotchX_<version>.msixbundle` (x64 + ARM64), plus one `.msix` per architecture.
-The version comes from `src/Notchify/Notchify.csproj` (`0.3.1` becomes `0.3.1.0`; the Store needs the last
+The version comes from `src/Eye/Eye.csproj` (`0.3.1` becomes `0.3.1.0`; the Store needs the last
 number to be 0). Every push to GitHub also builds it: see the **NotchX-Store** artifact on the Actions run.
 
 The script needs `makeappx` and `makepri` from the Windows SDK. If the SDK isn't installed it fetches

@@ -41,7 +41,7 @@ Write-Host "makeappx: $makeappx"
 
 # ---------- identity and version ----------
 $identity = Get-Content (Join-Path $PSScriptRoot 'identity.json') -Raw | ConvertFrom-Json
-[xml] $proj = Get-Content 'src\Notchify\Notchify.csproj'
+[xml] $proj = Get-Content 'src\Eye\Eye.csproj'
 $version = ($proj.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1)
 $packageVersion = "$version.0"   # the Store requires the 4th part to be 0
 if ($identity.IdentityName -like '*Placeholder*') {
@@ -81,7 +81,7 @@ $built = @()
 foreach ($a in $Arch) {
     Write-Host "`n== $a =="
     $layout = Join-Path $work "layout-$a"
-    dotnet publish src\Notchify\Notchify.csproj -c Release -r "win-$a" --self-contained true -p:PublishSingleFile=false -o $layout -nologo -v q
+    dotnet publish src\Eye\Eye.csproj -c Release -r "win-$a" --self-contained true -p:PublishSingleFile=false -o $layout -nologo -v q
     if ($LASTEXITCODE -ne 0) { throw "publish failed for $a" }
     Copy-Item $images (Join-Path $layout 'Images') -Recurse -Force
 

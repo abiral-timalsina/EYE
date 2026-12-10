@@ -12,9 +12,9 @@ if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
 
 if ($Publish) {
     $rid = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'win-arm64' } else { 'win-x64' }
-    dotnet publish src/Notchify/Notchify.csproj -c Release -r $rid --self-contained true `
+    dotnet publish src/Eye/Eye.csproj -c Release -r $rid --self-contained true `
         -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
     Write-Host "`nDone → publish\NotchX.exe"
 } else {
-    dotnet run --project src/Notchify/Notchify.csproj
+    dotnet run --project src/Eye/Eye.csproj
 }

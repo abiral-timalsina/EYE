@@ -1,10 +1,10 @@
 # Architecture & customising
 
-NotchX is a single WPF app on .NET 8 (the code keeps its original `Notchify` namespace and folder name). Everything is a **module**, so features can be switched off,
+NotchX is a single WPF app on .NET 8 (the code keeps its original `Notchify` namespace). Everything is a **module**, so features can be switched off,
 reordered, popped out, or added without touching the shell.
 
 ```
-src/Notchify/
+src/Eye/
 ├── App.xaml(.cs)          startup, tray icon, global hotkeys, single instance
 ├── Core/
 │   ├── Notch.cs           service locator: Notch.Hub, Notch.Media, Notch.Audio, …
