@@ -166,6 +166,7 @@ public sealed class BehaviorSettings
     public bool HideInFullscreen { get; set; } = true;
     public bool ShowTrayIcon { get; set; } = true;
     public bool StartWithWindows { get; set; } = false;
+    public string UserName { get; set; } = "";
     public string PaletteHotkey { get; set; } = "Ctrl+Shift+Space";
     public string ToggleHotkey { get; set; } = "Ctrl+Shift+N";
     public bool WindowSnapping { get; set; } = false;

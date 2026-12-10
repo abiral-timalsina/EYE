@@ -408,6 +408,7 @@ public sealed class SettingsWindow : Window
             Header("Startup"),
             Toggle($"Start {AppInfo.Name} with Windows", () => b.StartWithWindows, v => b.StartWithWindows = v),
             Toggle("Show tray icon", () => b.ShowTrayIcon, v => b.ShowTrayIcon = v, tip: "Left-click opens the notch, middle-click toggles Caffeine"),
+            Field("Your name (for the greeting)", () => b.UserName, v => b.UserName = v),
             Header("Shortcuts", "Use names like Ctrl+Shift+Space, Alt+N, Win+Shift+K."),
             Field("Command palette", () => b.PaletteHotkey, v => b.PaletteHotkey = v),
             Field("Open / close the notch", () => b.ToggleHotkey, v => b.ToggleHotkey = v),
