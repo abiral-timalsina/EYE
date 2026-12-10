@@ -29,18 +29,36 @@ public sealed class ClipboardModule : NotchModule
 
     private static void OnCaptured(ClipItem item)
     {
-        // A copied colour gets its own little island with the swatch.
-        if (item.IsColor && !Notch.Shell.IsExpanded)
-            Notch.Hub.Show(new Island
-            {
-                Key = "color",
-                Glyph = Glyphs.Color,
-                Title = item.Text!.Trim(),
-                Message = "Colour copied",
-                Accent = item.ColorSwatch ?? Ui.Accent,
-                Priority = IslandPriority.Low,
-                Duration = TimeSpan.FromSeconds(2),
-            });
+        // The notch is already open and you're looking at it, so no pop-up is needed.
+        if (Notch.Shell.IsExpanded) return;
+
+        string what = item.Kind switch
+        {
+            ClipKind.Image => "Image copied",
+            ClipKind.Files => "Files copied",
+            _ when item.IsColor => "Colour copied",
+            _ when item.IsUrl => "Link copied",
+            _ when item.IsEmail => "Email copied",
+            _ => "Text copied",
+        };
+
+        var title = item.Kind == ClipKind.Text
+            ? (item.Text ?? "").Trim().Replace("\r", "").Replace("\n", " ")
+            : item.Preview;
+        if (title.Length > 40) title = title[..40] + "…";
+
+        var app = string.IsNullOrWhiteSpace(item.SourceApp) ? "Unknown app" : item.SourceApp;
+
+        Notch.Hub.Show(new Island
+        {
+            Key = "copied",
+            Glyph = item.KindGlyph,
+            Title = title,
+            Message = what + " · " + app,
+            Accent = item.IsColor ? (item.ColorSwatch ?? Ui.Accent) : Ui.Accent,
+            Priority = IslandPriority.Low,
+            Duration = TimeSpan.FromSeconds(3),
+        });
     }
 
     public override FrameworkElement CreateView() => new ClipboardView();
