@@ -128,6 +128,7 @@
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                         </ItemsControl>
+                        <Image x:Name="EyeIdle" Source="pack://application:,,,/Assets/Eye-pill.png" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5"><Image.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1" /></Image.RenderTransform></Image>
                     </Grid>
 
                     <!-- Island: transient notification / HUD -->

@@ -97,6 +97,7 @@ public partial class NotchWindow : Window, INotchShell
         _clockTimer.Start();
         _topmostTimer.Start();
         GoCollapsed(animate: false);
+        UpdateEyeIdle();
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -535,6 +536,7 @@ public partial class NotchWindow : Window, INotchShell
 
     private void Activities_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        Dispatcher.BeginInvoke(new Action(UpdateEyeIdle), System.Windows.Threading.DispatcherPriority.Loaded);
         if (e.NewItems != null)
             foreach (LiveActivity a in e.NewItems)
                 a.PropertyChanged += (_, pe) =>

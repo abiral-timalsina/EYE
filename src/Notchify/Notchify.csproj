@@ -36,6 +36,7 @@
   <ItemGroup>
     <Resource Include="Assets\NotchX.ico" />
     <Resource Include="Assets\NotchX-256.png" />
+    <Resource Include="Assets\Eye-pill.png" />
   </ItemGroup>
 
   <ItemGroup>
