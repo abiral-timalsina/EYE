@@ -26,23 +26,14 @@ jobs:
           dotnet publish src/Eye/Eye.csproj -c Release -r win-arm64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/win-arm64
       - uses: actions/upload-artifact@v5
         with:
-          name: NotchX
+          name: Eye
           path: publish/
-      # Microsoft Store package (unsigned: the Store signs it on upload). Kept as a build artifact,
-      # not a release download, because an unsigned .msix can't be installed outside the Store.
-      - name: Store package (MSIX)
-        shell: powershell
-        run: ./packaging/build-msix.ps1
-      - uses: actions/upload-artifact@v5
-        with:
-          name: NotchX-Store
-          path: msix-out/*.msixbundle
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          Compress-Archive publish/win-x64/* NotchX-win-x64.zip
-          Compress-Archive publish/win-arm64/* NotchX-win-arm64.zip
-          gh release create $env:GITHUB_REF_NAME NotchX-win-x64.zip NotchX-win-arm64.zip --generate-notes
+          Compress-Archive publish/win-x64/* Eye-win-x64.zip
+          Compress-Archive publish/win-arm64/* Eye-win-arm64.zip
+          gh release create $env:GITHUB_REF_NAME Eye-win-x64.zip Eye-win-arm64.zip --generate-notes
