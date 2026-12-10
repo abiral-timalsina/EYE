@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Win32;
@@ -21,6 +22,7 @@ public sealed class SettingsWindow : Window
     private readonly ContentControl _page = new();
     private readonly ListBox _nav = new() { Width = 196 };
     private readonly List<(string Key, string Glyph, Func<UIElement> Build)> _pages;
+    private bool _closing;
 
     private static AppSettings S => SettingsStore.Current;
 
@@ -111,7 +113,38 @@ public sealed class SettingsWindow : Window
         sidebar.SetResourceReference(Border.BorderBrushProperty, "DividerBrush");
         var grid = Columns((sidebar, Auto), (new Border { Child = _page, Padding = new Thickness(22, 16, 0, 0) }, Star()));
         Content = grid;
+        Closing += (_, _) => _closing = true;
         Closed += (_, _) => SettingsStore.SaveNow();
+        Deactivated += (_, _) =>
+        {
+            if (_closing) return;
+            if (OwnedWindows.Count > 0) return;
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (!_closing) Close();
+            }));
+        };
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Escape) return;
+            if (_closing) return;
+            if (Keyboard.FocusedElement is TextBoxBase) return;
+            if (Keyboard.FocusedElement is ComboBox cb && cb.IsDropDownOpen) return;
+            if (IsAnyComboBoxOpen(this)) return;
+            e.Handled = true;
+            Close();
+        };
+    }
+
+    private static bool IsAnyComboBoxOpen(DependencyObject root)
+    {
+        if (root is ComboBox cb && cb.IsDropDownOpen) return true;
+        int n = VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < n; i++)
+        {
+            if (IsAnyComboBoxOpen(VisualTreeHelper.GetChild(root, i))) return true;
+        }
+        return false;
     }
 
     /// <summary>Rebuild the open page, e.g. after a theme changed several of its values at once.</summary>
