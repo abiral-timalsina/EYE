@@ -48,6 +48,7 @@ public partial class App : Application
         Notch.Shell = window;
         MainWindow = window;
         window.Show();
+        if (string.IsNullOrWhiteSpace(SettingsStore.Current.Behavior.UserName)) new Notchify.Shell.WelcomeWindow().Show();
 
         // Core services shared by many features.
         Notch.Audio.Start();
