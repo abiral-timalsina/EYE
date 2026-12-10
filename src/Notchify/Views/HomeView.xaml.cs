@@ -351,6 +351,7 @@ public partial class HomeView : UserControl
     {
         Time.Text = ClockFormat.Time(DateTime.Now);
         Date.Text = DateTime.Now.ToString("dddd, d MMMM");
+        { var n = (SettingsStore.Current.Behavior.UserName ?? "").Trim(); Greeting.Text = n.Length > 0 ? "Hello, " + n : ""; Greeting.Visibility = n.Length > 0 ? Visibility.Visible : Visibility.Collapsed; }
         foreach (var t in _toggles)
             t.IsChecked = (string)t.Tag switch
             {

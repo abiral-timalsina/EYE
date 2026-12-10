@@ -117,7 +117,7 @@ public sealed class AppearanceSettings
 {
     /// <summary>"Notch" hugs the top edge with square top corners; "Pill" floats with fully rounded corners.</summary>
     public string Style { get; set; } = "Notch";
-    public double CollapsedWidth { get; set; } = 190;
+    public double CollapsedWidth { get; set; } = 90;
     public double CollapsedHeight { get; set; } = 32;
     public double ExpandedWidth { get; set; } = 620;
     public double ExpandedHeight { get; set; } = 300;
