@@ -12,11 +12,11 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- The app is called NotchX; the code namespaces keep their original "Notchify" name. -->
-    <AssemblyName>NotchX</AssemblyName>
+    <AssemblyName>Eye</AssemblyName>
     <RootNamespace>Notchify</RootNamespace>
     <Version>0.4.0</Version>
-    <Product>NotchX</Product>
-    <AssemblyTitle>NotchX</AssemblyTitle>
+    <Product>Eye</Product>
+    <AssemblyTitle>Eye</AssemblyTitle>
     <Authors>Navneet</Authors>
     <Company>Navneet</Company>
     <Copyright>© 2026 Navneet</Copyright>

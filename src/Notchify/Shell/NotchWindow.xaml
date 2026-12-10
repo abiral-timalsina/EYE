@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:core="clr-namespace:Notchify.Core"
         xmlns:c="clr-namespace:Notchify.Controls"
-        Title="NotchX" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Title="Eye" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize" ShowActivated="False"
         UseLayoutRounding="True" SnapsToDevicePixels="True"
         FontFamily="{StaticResource UiFont}" Foreground="{DynamicResource TextBrush}"
