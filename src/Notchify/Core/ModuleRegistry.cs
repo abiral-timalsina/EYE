@@ -70,6 +70,7 @@ public sealed class ModuleRegistry
         new LauncherModule(),
         new DesktopsModule(),
         new SearchModule(),
+	new ConverterModule(),
         new SnippetsModule(),
         new SoundModule(),
         new DevicesModule(),
