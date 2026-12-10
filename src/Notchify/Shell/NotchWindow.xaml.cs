@@ -123,6 +123,20 @@ public partial class NotchWindow : Window, INotchShell
                 // Windows "Transparency effects" toggled: switch between glass and the solid fallback.
                 Dispatcher.BeginInvoke(ApplySettings, DispatcherPriority.Background);
                 break;
+            case 0x0084: // WM_NCHITTEST
+                if (_state == NotchState.Collapsed)
+                {
+                    int x = unchecked((short)(lParam.ToInt32() & 0xFFFF));
+                    int y = unchecked((short)((lParam.ToInt32() >> 16) & 0xFFFF));
+                    var topLeft = Pill.PointToScreen(new Point(0, 0));
+                    var bottomRight = Pill.PointToScreen(new Point(Pill.ActualWidth, Pill.ActualHeight));
+                    if (x < topLeft.X || x > bottomRight.X || y < topLeft.Y || y > bottomRight.Y)
+                    {
+                        handled = true;
+                        return new IntPtr(-1); // HTTRANSPARENT
+                    }
+                }
+                break;
             case Native.WM_MOUSEHWHEEL when _state == NotchState.Expanded:
                 // Two-finger horizontal swipe on a touchpad switches tabs.
                 var delta = (short)((wParam.ToInt64() >> 16) & 0xFFFF);
