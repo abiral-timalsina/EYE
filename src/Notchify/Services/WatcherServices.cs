@@ -212,7 +212,7 @@ public sealed class PrivacyMonitor
     private void Poll()
     {
         var cam = InUse("webcam");
-        var mic = InUse("microphone").Where(a => !a.Equals("NotchX", StringComparison.OrdinalIgnoreCase)).ToList();
+        var mic = InUse("microphone").Where(a => !a.Equals("Eye", StringComparison.OrdinalIgnoreCase)).ToList();
         var changed = !cam.SequenceEqual(CameraApps) || !mic.SequenceEqual(MicApps);
         CameraApps = cam; MicApps = mic;
         if (!changed) return;

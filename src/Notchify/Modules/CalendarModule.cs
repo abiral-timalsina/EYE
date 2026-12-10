@@ -149,7 +149,7 @@ public sealed class CalendarModule : NotchModule
         events.ItemTemplate = (DataTemplate)System.Windows.Markup.XamlReader.Parse(@"
 <DataTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
               xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'
-              xmlns:c='clr-namespace:Notchify.Controls;assembly=NotchX'>
+              xmlns:c='clr-namespace:Notchify.Controls;assembly=Eye'>
   <DockPanel>
     <TextBlock DockPanel.Dock='Left' Width='64' Text='{Binding DayText}' Style='{DynamicResource Caption}' VerticalAlignment='Center' />
     <Button DockPanel.Dock='Right' Content='Join' Tag='{Binding JoinUrl}' Style='{DynamicResource ChipButton}' Padding='8,2'

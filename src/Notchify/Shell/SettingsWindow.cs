@@ -797,7 +797,7 @@ public sealed class SettingsWindow : Window
             list.Children.Clear();
             if (w.Places.Count == 0)
             {
-                list.Children.Add(Note("No places yet — NotchX uses Windows location for the weather. Search below to add one."));
+                list.Children.Add(Note("No places yet — Eye uses Windows location for the weather. Search below to add one."));
                 return;
             }
             for (var i = 0; i < w.Places.Count; i++)

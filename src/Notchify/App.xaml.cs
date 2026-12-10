@@ -24,7 +24,7 @@ public partial class App : Application
         // An older "Notchify" build still running would fight over the notch; leave it be and don't start twice.
         using var legacy = new Mutex(false, @"Local\Notchify.SingleInstance", out var legacyFree);
         if (first && !legacyFree)
-            MessageBox.Show("The old Notchify app is still running. Quit it from its tray icon, then start NotchX again.", AppInfo.Name);
+            MessageBox.Show("The old Notchify app is still running. Quit it from its tray icon, then start Eye again.", AppInfo.Name);
         if (!first || !legacyFree)
         {
             Shutdown();
@@ -137,7 +137,7 @@ public partial class App : Application
                         behavior.StartWithWindows = false;
                         SettingsStore.NotifyChanged();
                         Notch.Hub.Notify(Glyphs.Info, "Start with Windows is off in Windows",
-                            "Turn NotchX on in Settings › Apps › Startup.", Ui.Orange);
+                            "Turn Eye on in Settings › Apps › Startup.", Ui.Orange);
                     });
                 }
             }

@@ -2,7 +2,7 @@ namespace Notchify.Core;
 
 public static class AppInfo
 {
-    public const string Name = "NotchX";
+    public const string Name = "Eye";
     public const string Version = "0.4.0";
     public const string Developer = "Navneet";
 

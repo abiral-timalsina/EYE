@@ -43,7 +43,7 @@ public sealed class NotificationsModule : NotchModule
     private static readonly Dictionary<string, ImageSource?> IconCache = new();
     private UserNotificationListener? _listener;
     private bool _polling;
-    // The first read only learns what's already there, so starting NotchX doesn't replay old notifications.
+    // The first read only learns what's already there, so starting Eye doesn't replay old notifications.
     private bool _primed;
 
     public NotificationsModule() => _poll.Tick += async (_, _) => await PollAsync();
@@ -114,9 +114,9 @@ public sealed class NotificationsModule : NotchModule
 
     public static string AccessText(NotificationAccess access) => access switch
     {
-        NotificationAccess.NotPackaged => "Windows only lets apps from the Microsoft Store read notifications. Install NotchX from the Store to use this.",
-        NotificationAccess.Denied => "NotchX isn't allowed to read notifications. Turn on Notification access for NotchX in Windows Settings › Privacy & security › Notifications.",
-        NotificationAccess.Error => "Windows didn't let NotchX read notifications.",
+        NotificationAccess.NotPackaged => "Windows only lets apps from the Microsoft Store read notifications. Install Eye from the Store to use this.",
+        NotificationAccess.Denied => "Eye isn't allowed to read notifications. Turn on Notification access for Eye in Windows Settings › Privacy & security › Notifications.",
+        NotificationAccess.Error => "Windows didn't let Eye read notifications.",
         NotificationAccess.Off => "Notifications are switched off in Settings › Features.",
         _ => "Reading notifications from Windows' notification centre. They stay on this PC.",
     };
