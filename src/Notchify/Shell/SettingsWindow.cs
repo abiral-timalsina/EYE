@@ -467,7 +467,7 @@ public sealed class SettingsWindow : Window
             ThemeSwatches(() => { PreviewExpanded(); RefreshPage(); }),
             Header("Size & shape", "Drag the sliders — the notch updates live."),
             Choice("Style", new[] { "Notch", "Pill" }, () => a.Style, v => a.Style = v, hint: "Notch hugs the top edge; Pill floats with round corners"),
-            Slide("Collapsed width (length)", 100, 400, () => a.CollapsedWidth, v => a.CollapsedWidth = v),
+            Slide("Collapsed width (length)", 40, 400, () => a.CollapsedWidth, v => a.CollapsedWidth = v),
             Slide("Collapsed height", 20, 48, () => a.CollapsedHeight, v => a.CollapsedHeight = v),
             Slide("Open width", 460, 1400, () => a.ExpandedWidth, v => a.ExpandedWidth = v, after: PreviewExpanded),
             Slide("Open height", 180, 700, () => a.ExpandedHeight, v => a.ExpandedHeight = v, after: PreviewExpanded, hint: "Taller = bigger Home cards"),

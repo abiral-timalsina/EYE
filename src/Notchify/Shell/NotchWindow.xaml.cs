@@ -464,7 +464,8 @@ public partial class NotchWindow : Window, INotchShell
                 break;
             default:
                 ActivityStrip.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                var content = ActivityStrip.DesiredSize.Width + 28;
+                EyeIdle.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                var content = Math.Max(ActivityStrip.DesiredSize.Width, EyeIdle.Visibility == Visibility.Visible ? EyeIdle.DesiredSize.Width : 0) + 28;
                 w = Math.Max(a.CollapsedWidth, content);
                 h = a.CollapsedHeight;
                 break;

@@ -17,6 +17,7 @@ public partial class NotchWindow
         {
             bool idle = Notch.Hub.Activities.Count == 0;
             EyeIdle.Visibility = idle ? Visibility.Visible : Visibility.Collapsed;
+            if (_state == NotchState.Collapsed) RefreshSize(animate: true);
             bool blink = idle && SettingsStore.Current.Appearance.AnimationsEnabled;
             if (EyeIdle.RenderTransform is not ScaleTransform st) return;
             if (blink && !_eyeBlinking)
