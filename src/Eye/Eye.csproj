@@ -14,12 +14,12 @@
     <!-- The app is called NotchX; the code namespaces keep their original "Notchify" name. -->
     <AssemblyName>Eye</AssemblyName>
     <RootNamespace>Notchify</RootNamespace>
-    <Version>0.4.0</Version>
+    <Version>0.2.0</Version>
     <Product>Eye</Product>
     <AssemblyTitle>Eye</AssemblyTitle>
-    <Authors>Navneet</Authors>
-    <Company>Navneet</Company>
-    <Copyright>© 2026 Navneet</Copyright>
+    <Authors>Abiral Timalsina</Authors>
+    <Company>Abiral Timalsina</Company>
+    <Copyright>© 2026 Abiral Timalsina. Based on NotchX by Navneet (MIT).</Copyright>
     <Description>An open-source, fully customizable Dynamic-Island style notch for Windows.</Description>
     <ApplicationIcon>Assets\NotchX.ico</ApplicationIcon>
     <!-- Lets the project compile on macOS/Linux CI. It only runs on Windows. -->

@@ -1315,7 +1315,7 @@ public sealed class SettingsWindow : Window
                 Chip("Open data folder", (_, _) => Ui.OpenUrl(Paths.Root), Glyphs.Folder),
                 Chip("View log", (_, _) => Ui.OpenUrl(Log.FilePath), Glyphs.Document)),
             Header("Credits", "Lyrics by LRCLIB · Weather by Open-Meteo · Audio via NAudio. Inspired by Notchy for macOS."),
-            Note($"© 2026 {AppInfo.Developer}."));
+            Note($"© 2026 {AppInfo.Developer}. Based on NotchX by Navneet (MIT license)."));
     }
 
     // ---------------- Quit ----------------
