@@ -733,7 +733,7 @@ public sealed class SettingsWindow : Window
         var access = mirror?.Access ?? NotificationAccess.Off;
         var accessButtons = new List<UIElement>();
         if (access == NotificationAccess.NotPackaged)
-            accessButtons.Add(Chip("Get NotchX from the Store", (_, _) => Ui.OpenUrl("ms-windows-store://pdp/?productid=9N2LWTDSX986"), Glyphs.Download, accent: true));
+            { }
         if (access is NotificationAccess.Denied or NotificationAccess.Error)
             accessButtons.Add(Chip("Open Windows notification access", (_, _) => Ui.OpenUrl("ms-settings:privacy-notifications"), Glyphs.Settings, accent: true));
         return Page(

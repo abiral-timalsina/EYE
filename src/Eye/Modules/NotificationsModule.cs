@@ -114,7 +114,7 @@ public sealed class NotificationsModule : NotchModule
 
     public static string AccessText(NotificationAccess access) => access switch
     {
-        NotificationAccess.NotPackaged => "Windows only lets apps from the Microsoft Store read notifications. Install Eye from the Store to use this.",
+        NotificationAccess.NotPackaged => "Windows only lets apps from the Microsoft Store read notifications. Eye is not in the Microsoft Store yet, so this feature is not available.",
         NotificationAccess.Denied => "Eye isn't allowed to read notifications. Turn on Notification access for Eye in Windows Settings › Privacy & security › Notifications.",
         NotificationAccess.Error => "Windows didn't let Eye read notifications.",
         NotificationAccess.Off => "Notifications are switched off in Settings › Features.",
@@ -334,7 +334,7 @@ public sealed class NotificationsModule : NotchModule
                 message.Children.Add(text);
                 var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 10, 0, 0) };
                 if (Access == NotificationAccess.NotPackaged)
-                    buttons.Children.Add(Chip("Get it from the Store", (_, _) => Ui.OpenUrl(StoreLink), Glyphs.Download, accent: true));
+                    { }
                 if (Access is NotificationAccess.Denied or NotificationAccess.Error)
                 {
                     buttons.Children.Add(Chip("Open Windows settings", (_, _) => Ui.OpenUrl("ms-settings:privacy-notifications"), Glyphs.Settings, accent: true));
