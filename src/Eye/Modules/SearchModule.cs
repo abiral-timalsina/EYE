@@ -122,7 +122,7 @@ public sealed class SearchModule : NotchModule
             if (text.Length < 2 || MathEval.TryEvaluate(text, out _) || LooksLikeVideoUrl(text)) { translation.Text = ""; return; }
             try { translation.Text = await TranslateAsync(text, s.TranslateTo, cts.Token) ?? ""; }
             catch (OperationCanceledException) { }
-            catch (Exception ex) { translation.Text = "Translation unavailable: " + ex.Message; }
+            catch (Exception) { translation.Text = ""; }
         };
         void Kick() { debounce.Stop(); debounce.Start(); }
         var langs = new ComboBox { Width = 90, ItemsSource = new[] { "en", "es", "fr", "de", "it", "pt", "nl", "pl", "tr", "ru", "uk", "ar", "hi", "pa", "ur", "bn", "zh-CN", "zh-TW", "ja", "ko", "vi", "th", "id" }, SelectedItem = s.TranslateTo };

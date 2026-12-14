@@ -268,7 +268,7 @@ public sealed class SearchEngine
 
 public sealed class SearchSettings
 {
-    public string DefaultEngine { get; set; } = "Google";
+    public string DefaultEngine { get; set; } = "DuckDuckGo";
     public List<SearchEngine> Engines { get; set; } = new()
     {
         new() { Name = "Google", Url = "https://www.google.com/search?q=%s" },
