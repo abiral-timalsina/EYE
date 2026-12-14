@@ -93,7 +93,7 @@ public sealed class BluetoothService : ObservableObject
                 {
                     Name = kv.Key,
                     Connected = kv.Value,
-                    Percent = Devices.FirstOrDefault(b => b.Name.Equals(kv.Key, StringComparison.OrdinalIgnoreCase))?.Percent,
+                    Percent = Devices.FirstOrDefault(b => b.Name.Equals(kv.Key, StringComparison.OrdinalIgnoreCase) || b.Name.Contains(kv.Key, StringComparison.OrdinalIgnoreCase) || kv.Key.Contains(b.Name, StringComparison.OrdinalIgnoreCase))?.Percent,
                 }).OrderByDescending(d => d.Connected).ThenBy(d => d.Name).ToList();
                 Paired.Clear();
                 foreach (var d in list) Paired.Add(d);
