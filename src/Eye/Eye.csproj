@@ -14,7 +14,7 @@
     <!-- The app is called NotchX; the code namespaces keep their original "Notchify" name. -->
     <AssemblyName>Eye</AssemblyName>
     <RootNamespace>Notchify</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>1.0.0</Version>
     <Product>Eye</Product>
     <AssemblyTitle>Eye</AssemblyTitle>
     <Authors>Abiral Timalsina</Authors>

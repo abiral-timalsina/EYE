@@ -3,7 +3,7 @@ namespace Notchify.Core;
 public static class AppInfo
 {
     public const string Name = "Eye";
-    public const string Version = "0.2.0";
+    public const string Version = "1.0.0";
     public const string Developer = "Abiral Timalsina";
 
     /// <summary>Set this to your fork's URL; it's used for the docs links and the HTTP User-Agent.</summary>
