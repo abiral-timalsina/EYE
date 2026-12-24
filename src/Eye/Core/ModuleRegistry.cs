@@ -78,6 +78,7 @@ public sealed class ModuleRegistry
         new StatsModule(),
         new CuelyModule(),
         new ToolsModule(),
+        new SecurityModule(),
         // Background features (no tab)
         new HudModule(),
         new FileAlertsModule(),
