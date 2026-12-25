@@ -40,6 +40,20 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="Data/payloads.json">
+      <CopyToOutputDirectory>PreserveLatest</CopyToOutputDirectory>
+    </None>
+    <None Include="Data/PAYLOADS-LICENSE.txt">
+      <CopyToOutputDirectory>PreserveLatest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <Target Name="CopyPayloadsToOutput" AfterTargets="Build">
+    <Copy SourceFiles="Data/payloads.json" DestinationFolder="$(OutDir)" />
+    <Copy SourceFiles="Data/PAYLOADS-LICENSE.txt" DestinationFolder="$(OutDir)" />
+  </Target>
+
+  <ItemGroup>
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <PackageReference Include="PDFsharp" Version="6.2.4" />
     <PackageReference Include="System.Management" Version="8.0.0" />
