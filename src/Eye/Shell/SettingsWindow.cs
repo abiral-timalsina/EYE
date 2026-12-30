@@ -1,10 +1,14 @@
+using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Markup;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Microsoft.Win32;
 using Notchify.Core;
 using Notchify.Modules;
@@ -61,6 +65,8 @@ public sealed class SettingsWindow : Window
             ("Clipboard", Glyphs.Clipboard, ClipboardPage),
             ("Quick Search", Glyphs.Search, QuickSearch),
             ("Timer", Glyphs.Stopwatch, Timer),
+            ("Payloads", Glyphs.Document, PayloadsSettings),
+            ("VPN", Glyphs.Shield, VpnSettings),
             ("Screen Capture", Glyphs.Crop, Capture),
             ("Documents", Glyphs.Document, Documents),
             ("AI Usage", Glyphs.Robot, AiUsage),
@@ -983,6 +989,251 @@ public sealed class SettingsWindow : Window
             Toggle("Chain sessions automatically", () => t.AutoStartNext, v => t.AutoStartNext = v),
             Toggle("Sound when a session ends", () => t.Sound, v => t.Sound = v),
             Choice("Timer mascot", new[] { "🐢", "🐇", "🐱", "🦊", "🐧", "🚀", "🍅", "" }, () => t.Mascot, v => t.Mascot = v));
+    }
+
+    // ---------------- Payloads Settings ----------------
+    private UIElement PayloadsSettings()
+    {
+        var m = Notch.Modules.Get("security") as SecurityModule;
+
+        // Category state
+        string activeCategory = "All";
+        string searchFilter = "";
+        bool showGrid = true;
+
+        // Helper to find ancestor elements in the visual tree (same as SecurityModule)
+        T? FindAncestor<T>(DependencyObject? current) where T : DependencyObject
+        {
+            do
+            {
+                if (current == null) return null;
+                if (current is T) return (T)current;
+                current = VisualTreeHelper.GetParent(current);
+            } while (current != null);
+            return null;
+        }
+
+        // Count display (must be declared before UpdatePayloadsList references it)
+        var countText = new TextBlock { FontSize = 11, Margin = new Thickness(0, 0, 0, 8) };
+
+        // Payloads list (must be declared before UpdatePayloadsList references it)
+        var payloadsList = new ListBox
+        {
+            Margin = new Thickness(0, 4, 0, 0),
+            MinHeight = 80,
+            MaxHeight = 400,
+            SelectionMode = SelectionMode.Single
+        };
+
+        // Create ItemTemplate for the payloads ListBox (same as SecurityModule)
+        var itemTemplate = (DataTemplate)XamlReader.Parse(
+            "<DataTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\">" +
+            "<Border Margin=\"4,2\" Padding=\"8,4\" Background=\"#33FFFFFF\" CornerRadius=\"4\">" +
+            "<Grid><Grid.ColumnDefinitions><ColumnDefinition Width=\"*\"/><ColumnDefinition Width=\"Auto\"/></Grid.ColumnDefinitions>" +
+            "<TextBlock Grid.Column=\"0\" Text=\"{Binding}\" Margin=\"0,0,12,0\" VerticalAlignment=\"Center\" TextWrapping=\"Wrap\" Foreground=\"White\"/>" +
+            "<Button Grid.Column=\"1\" Content=\"Copy\" Width=\"60\" Height=\"24\" VerticalAlignment=\"Center\" Foreground=\"White\" Background=\"#FF0A84FF\" FontWeight=\"SemiBold\"/>" +
+            "</Grid></Border></DataTemplate>");
+        payloadsList.ItemTemplate = itemTemplate;
+
+        // Copy handler for Settings list (same as SecurityModule)
+        payloadsList.PreviewMouseLeftButtonDown += (_, e) =>
+        {
+            var source = e.OriginalSource as DependencyObject;
+            var button = FindAncestor<Button>(source);
+            if (button != null && (string?)(button.Content as string) == "Copy")
+            {
+                var payload = button.DataContext as string;
+                if (payload != null)
+                {
+                    Notch.Clipboard.SetTextSilently(payload);
+                    button.Content = "Copied!";
+                    Notch.Hub.Notify(Glyphs.Copy, "Payload copied", null, Ui.Green, IslandPriority.Low, 1.2);
+                    e.Handled = true;
+
+                    var timer = new DispatcherTimer
+                    {
+                        Interval = TimeSpan.FromMilliseconds(1000)
+                    };
+                    timer.Tick += (s, _) =>
+                    {
+                        button.Content = "Copy";
+                        timer.Stop();
+                    };
+                    timer.Start();
+                }
+            }
+        };
+
+        List<string> GetVisiblePayloads()
+        {
+            string category = activeCategory;
+
+            if (category == "All")
+            {
+                return m?.PayloadCategories == null
+                    ? new List<string>()
+                    : m.PayloadCategories.SelectMany(c => c.Payloads)
+                        .Where(p => string.IsNullOrEmpty(searchFilter) ||
+                            p.IndexOf(searchFilter, System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        .ToList();
+            }
+            else
+            {
+                var cat = m?.PayloadCategories?.FirstOrDefault(p => p.Category == category);
+                if (cat == null) return new List<string>();
+                return cat.Payloads.Where(p => string.IsNullOrEmpty(searchFilter) ||
+                    p.IndexOf(searchFilter, System.StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+            }
+        }
+
+        void UpdatePayloadsList()
+        {
+            var visible = GetVisiblePayloads();
+            int total = activeCategory == "All"
+                ? (m?.PayloadCategories?.SelectMany(c => c.Payloads).Count() ?? 0)
+                : (m?.PayloadCategories?.FirstOrDefault(p => p.Category == activeCategory)?.Payloads.Count ?? 0);
+            countText.Text = $"{visible.Count} of {total} payloads visible";
+            payloadsList.ItemsSource = visible;
+        }
+
+        // Category state (already declared above)
+        // showGrid == true → Screen A: category grid; showGrid == false → Screen B: drill-down
+
+        // Single container Panel that gets Children.Clear()'d and rebuilt each time the screen changes,
+        // rather than hiding/showing elements with Visibility.
+        // Declared once outside the function; RenderPayloadsPage() mutates it in place.
+        var container = new StackPanel { Margin = new Thickness(0, 4, 0, 0) };
+
+        void RenderPayloadsPage()
+        {
+            container.Children.Clear();
+
+            if (showGrid)
+            {
+                // ===== SCREEN A: showGrid == true → category grid =====
+                // Show a grid of card-style buttons, one per category (bigger than the current small Chip() pill buttons —
+                // more padding/height, like a tile), each showing the category's Title.
+                // Also include one card for "All Payloads" showing the total payload count.
+                // This grid is the ONLY thing visible on this screen — no payload list below it.
+
+                // Category grid panel (wrap panel with bigger card-style buttons)
+                var chipsPanel = new WrapPanel { Margin = new Thickness(0, 0, 0, 12) };
+
+                if (m?.PayloadCategories != null)
+                {
+                    foreach (var payloadCat in m.PayloadCategories)
+                    {
+                        var cat = payloadCat; // capture loop variable
+                        // Create a bigger tile-style button (more padding/height than Chip() pill buttons)
+                        var tile = new Button
+                        {
+                            Style = (Style)Application.Current.FindResource("ChipButton"),
+                            Content = new StackPanel
+                            {
+                                Orientation = Orientation.Horizontal,
+                                Children = { Text(cat.Title, "Body", 14) }
+                            },
+                            Margin = new Thickness(8, 6, 8, 6),
+                            Padding = new Thickness(16, 12, 16, 12),
+                            ToolTip = cat.Title
+                        };
+                        tile.Click += (_, _) =>
+                        {
+                            activeCategory = cat.Category;
+                            showGrid = false;
+                            RenderPayloadsPage();
+                        };
+                        chipsPanel.Children.Add(tile);
+                    }
+                }
+
+                // "All Payloads" card showing total payload count
+                var allPayloadsTile = new Button
+                {
+                    Style = (Style)Application.Current.FindResource("ChipButton"),
+                    Content = new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal,
+                        Children = { Text("All Payloads", "Body", 14) }
+                    },
+                    Margin = new Thickness(8, 6, 8, 6),
+                    Padding = new Thickness(16, 12, 16, 12),
+                    ToolTip = "Show all payloads"
+                };
+                allPayloadsTile.Click += (_, _) =>
+                {
+                    activeCategory = "All";
+                    showGrid = false;
+                    RenderPayloadsPage();
+                };
+                chipsPanel.Children.Add(allPayloadsTile);
+
+                container.Children.Add(chipsPanel);
+                // No payload list below on Screen A - the prompt says "This grid is the ONLY thing visible on this screen"
+            }
+            else
+            {
+                // ===== SCREEN B: showGrid == false → drill-down =====
+                // Hide the entire card grid.
+                // Show, in order: a "Back" button (sets showGrid back to true and switches back to Screen A),
+                // a header showing the category's Title, then countText and payloadsList
+                // exactly as they already work today (same ItemTemplate, same Copy button behavior,
+                // same GetVisiblePayloads()/UpdatePayloadsList() logic — don't change those).
+
+                // "Back" button (sets showGrid back to true and switches back to Screen A)
+                var backButton = new Button
+                {
+                    Style = (Style)Application.Current.FindResource("ChipButton"),
+                    Content = Text("Back", "Body", 12),
+                    Margin = new Thickness(0, 0, 6, 0),
+                    ToolTip = "Go back to category grid"
+                };
+                backButton.Click += (_, _) =>
+                {
+                    showGrid = true;
+                    RenderPayloadsPage();
+                };
+
+                // Header showing the category's Title
+                var cat = m?.PayloadCategories?.FirstOrDefault(p => p.Category == activeCategory);
+                string categoryTitle = cat != null ? cat.Title : "All Payloads";
+                var header = Text(categoryTitle, "Title", 15);
+
+                // Count text and payloads list using existing GetVisiblePayloads/UpdatePayloadsList logic
+                UpdatePayloadsList(); // This uses the existing GetVisiblePayloads/UpdatePayloadsList
+
+                // Add children in order: Back button, header, countText, payloadsList
+                container.Children.Add(backButton);
+                container.Children.Add(header);
+                container.Children.Add(countText);
+                container.Children.Add(payloadsList);
+            }
+        }
+
+        RenderPayloadsPage();
+
+        return Page(
+            Note("Security tab: payload management from payloads.json for penetration testing and security research."),
+            Header("Payloads", "Load and manage payloads from payloads.json"),
+            container,
+            Chip("Open Security tab", (_, _) => Notch.Shell.OpenTab("security"), Glyphs.Lock, accent: true)
+        );
+    }
+
+    // ---------------- VPN Settings ----------------
+    private UIElement VpnSettings()
+    {
+        return Page(
+            Note("VPN connections are managed through Windows Settings or your VPN client application."),
+            Header("VPN", "VPN connection status and controls."),
+            Text("Not connected", "Caption"),
+            Buttons(
+                Chip("Import config", (_, _) =>
+                {
+                    Notch.Hub.Notify(Glyphs.Info, "Import config", "Coming soon", Ui.Orange, IslandPriority.Low, 1.2);
+                }, Glyphs.Settings, accent: true)),
+            Chip("Open Security tab", (_, _) => Notch.Shell.OpenTab("security"), Glyphs.Lock, accent: true)
+        );
     }
 
     // ---------------- Screen Capture ----------------

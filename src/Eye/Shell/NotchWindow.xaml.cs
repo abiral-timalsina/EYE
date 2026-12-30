@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using System.Diagnostics;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -857,6 +858,8 @@ public partial class NotchWindow : Window, INotchShell
         _rowHeight = withLabels ? 44 : 32;
         HeaderRight.Height = _rowHeight;
         Header.MinHeight = _rowHeight;
+
+        System.Diagnostics.Debug.WriteLine($"[RebuildTabs] Tabs from registry: {string.Join(", ", Notch.Modules.Tabs.Select(t => t.Id).ToArray())}");
         // One fixed row with "More ▾", or as many rows as the tabs need (always while editing, so every tab can be arranged).
         var wrap = LayoutEditor.IsEditing || appearance.TabOverflow != "Menu";
         Header.Height = wrap ? double.NaN : _rowHeight;
@@ -1221,8 +1224,17 @@ public partial class NotchWindow : Window, INotchShell
 
     private void ShowTab(string id)
     {
+        Log.Info($"[ShowTab] Called with id='{id}'");
+        Log.Info($"[ShowTab] All modules in _all: {string.Join(", ", Notch.Modules.All.Select(m => m.Id))}");
+        Log.Info($"[ShowTab] Enabled modules: {string.Join(", ", Notch.Modules.Enabled.Select(m => m.Id))}");
+        Log.Info($"[ShowTab] Tabs: {string.Join(", ", Notch.Modules.Tabs.Select(t => t.Id))}");
         var module = Notch.Modules.Get(id);
-        if (module == null || !module.HasTab) return;
+        Log.Info($"[ShowTab] Module from Get('{id}'): {module?.GetType().Name ?? "null"}");
+        if (module == null || !module.HasTab)
+        {
+            Log.Info($"[ShowTab] Early return - module is null: {module == null}, HasTab: {module?.HasTab}");
+            return;
+        }
         _tab = id;
         SettingsStore.Current.Behavior.LastTab = id;
         if (!_views.TryGetValue(id, out var view))

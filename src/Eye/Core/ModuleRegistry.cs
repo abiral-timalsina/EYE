@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Notchify.Modules;
 
 namespace Notchify.Core;
@@ -53,7 +54,14 @@ public sealed class ModuleRegistry
         Changed?.Invoke();
     }
 
-    public NotchModule? Get(string id) => _all.FirstOrDefault(m => m.Id == id);
+    public NotchModule? Get(string id)
+    {
+        var result = _all.FirstOrDefault(m => m.Id == id);
+        Log.Info($"[ModuleRegistry.Get] Looking for '{id}', found: {result?.GetType().Name ?? "null"}");
+        Log.Info($"[ModuleRegistry.Get] _all.Count = {_all.Count}");
+        Log.Info($"[ModuleRegistry.Get] _all ids = [{string.Join(", ", _all.Select(m => m.Id))}]");
+        return result;
+    }
 
     /// <summary>The built-in feature set. Add your own module here.</summary>
     private static IEnumerable<NotchModule> CreateAll() => new NotchModule[]
@@ -94,12 +102,19 @@ public sealed class ModuleRegistry
         var created = defaults.ToDictionary(m => m.Id);
         var entries = SettingsStore.Current.Modules;
 
+        Log.Info($"[ModuleRegistry.Initialize] defaults count = {defaults.Count}");
+        Log.Info($"[ModuleRegistry.Initialize] defaults ids = [{string.Join(", ", defaults.Select(m => m.Id))}]");
+        Log.Info($"[ModuleRegistry.Initialize] entries count = {entries.Count}");
+        Log.Info($"[ModuleRegistry.Initialize] looking for 'security' in entries: {entries.Any(e => e.Id == "security")}");
+
         // Keep the user's order.
         foreach (var e in entries.ToList())
         {
             if (created.Remove(e.Id, out var m)) _all.Add(m);
             else entries.Remove(e);
         }
+        Log.Info($"[ModuleRegistry.Initialize] After first pass, _all.Count = {_all.Count}");
+        Log.Info($"[ModuleRegistry.Initialize] After first pass, remaining in created: [{string.Join(", ", created.Keys)}]");
         // Modules added in newer versions go right after their neighbour in the default order
         // (e.g. Documents next to Shelf), or at the end.
         foreach (var m in defaults.Where(d => created.ContainsKey(d.Id)))
@@ -109,6 +124,8 @@ public sealed class ModuleRegistry
             entries.Insert(at, new ModuleEntry { Id = m.Id, Enabled = m.DefaultEnabled });
             _all.Insert(Math.Min(at, _all.Count), m);
         }
+        Log.Info($"[ModuleRegistry.Initialize] Final _all.Count = {_all.Count}");
+        Log.Info($"[ModuleRegistry.Initialize] Final _all ids = [{string.Join(", ", _all.Select(m => m.Id))}]");
         SettingsStore.Save();
     }
 
