@@ -375,6 +375,7 @@ public sealed class SecurityModule : NotchModule
             var possiblePaths = new[]
             {
                 Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "payloads.json"),
+                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "payloads.json"),
                 Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "Data", "payloads.json"),
                 Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "Data", "payloads.json"),
                 Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "Data", "payloads.json")

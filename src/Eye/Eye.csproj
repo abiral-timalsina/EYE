@@ -41,14 +41,16 @@
 
   <ItemGroup>
     <None Include="Data/payloads.json">
-      <CopyToOutputDirectory>PreserveLatest</CopyToOutputDirectory>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
     <None Include="Data/PAYLOADS-LICENSE.txt">
-      <CopyToOutputDirectory>PreserveLatest</CopyToOutputDirectory>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
   </ItemGroup>
 
-  <Target Name="CopyPayloadsToOutput" AfterTargets="Build">
+  <Target Name="CopyPayloadsToOutput" AfterTargets="Build;Publish">
     <Copy SourceFiles="Data/payloads.json" DestinationFolder="$(OutDir)" />
     <Copy SourceFiles="Data/PAYLOADS-LICENSE.txt" DestinationFolder="$(OutDir)" />
   </Target>
