@@ -36,4 +36,5 @@ jobs:
         run: |
           Compress-Archive publish/win-x64/* Eye-win-x64.zip
           Compress-Archive publish/win-arm64/* Eye-win-arm64.zip
-          gh release create $env:GITHUB_REF_NAME Eye-win-x64.zip Eye-win-arm64.zip --generate-notes
+          Copy-Item publish/win-x64/Eye.exe Eye.exe
+          gh release create $env:GITHUB_REF_NAME Eye.exe Eye-win-x64.zip Eye-win-arm64.zip --generate-notes
